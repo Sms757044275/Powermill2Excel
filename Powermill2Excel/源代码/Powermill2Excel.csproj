@@ -81,9 +81,6 @@
     <Content Include="ICO\16gl-P.ico" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="bin\publish\Cache\ScreenShot.ini" />
-  </ItemGroup>
-  <ItemGroup>
     <Resource Include="ICO\16gl-P.png">
       <CopyToOutputDirectory></CopyToOutputDirectory>
     </Resource>

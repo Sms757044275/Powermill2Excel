@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.8.34212.112
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Powermill2Excel", "Powermill2Excel\Powermill2Excel.csproj", "{FF864880-A86E-4C6A-8FC6-0639F994182A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Powermill2Excel", "Powermill2Excel\源代码\Powermill2Excel.csproj", "{FF864880-A86E-4C6A-8FC6-0639F994182A}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
