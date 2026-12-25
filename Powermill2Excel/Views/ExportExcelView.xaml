@@ -1,0 +1,247 @@
+<UserControl
+    x:Class="Powermill2Excel.Views.ExportExcelView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="560"
+    d:DesignWidth="400"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+    <!--  事件触发器  -->
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding ViewLoadedCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  页头  -->
+        <StackPanel Grid.Row="0" Margin="14,12,14,0">
+            <TextBlock Style="{StaticResource AppPageTitle}" Text="工艺卡导出" />
+            <TextBlock Style="{StaticResource AppPageSubtitle}" Text="勾选要导出的 NC；在列表中双击可快速多选同序 NC。" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="14,10,14,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.3*" MinWidth="150" />
+                <ColumnDefinition Width="1.1*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  NC 列表  -->
+            <Border
+                Grid.Column="0"
+                Padding="8"
+                Style="{StaticResource AppCard}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Margin="2,0,2,6">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Style="{StaticResource AppSectionTitle}"
+                            Text="NC 列表" />
+                        <StackPanel
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <Button
+                                Height="26"
+                                Padding="8,0"
+                                Command="{Binding RefiashNCListCommand}"
+                                CommandParameter="{Binding ElementName=NClistBox}"
+                                Content="刷新"
+                                FontSize="12"
+                                IsEnabled="{Binding IsPageAble}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}" />
+                            <Button
+                                Height="26"
+                                Margin="4,0,0,0"
+                                Padding="8,0"
+                                Command="{Binding SelectedAllCommand}"
+                                CommandParameter="{Binding ElementName=NClistBox}"
+                                Content="{Binding SelectedButtonModSwitch}"
+                                FontSize="12"
+                                IsEnabled="{Binding IsPageAble}"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                ToolTip="在 NC 列表中双击，可快速多选同序 NC。" />
+                        </StackPanel>
+                    </Grid>
+
+                    <ListBox
+                        x:Name="NClistBox"
+                        Grid.Row="1"
+                        ItemsSource="{Binding NCList}"
+                        SelectionMode="Extended">
+                        <ListBox.Template>
+                            <ControlTemplate>
+                                <ScrollViewer
+                                    HorizontalScrollBarVisibility="Hidden"
+                                    materialDesign:ScrollViewerAssist.BubbleVerticalScroll="False"
+                                    VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ListBox.Template>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,2" Orientation="Horizontal">
+                                    <CheckBox
+                                        VerticalAlignment="Center"
+                                        IsChecked="{Binding Path=IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem, Mode=FindAncestor}}" />
+                                    <TextBlock
+                                        Margin="4,0,0,0"
+                                        VerticalAlignment="Center"
+                                        FontSize="13"
+                                        Text="{Binding Name}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="MouseDoubleClick">
+                                <i:InvokeCommandAction Command="{Binding NCListboxMouseDoubleClickCommand}" CommandParameter="{Binding ElementName=NClistBox}" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!--  导出按钮  -->
+            <ScrollViewer
+                Grid.Column="1"
+                Margin="8,0,0,0"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource AppCard}">
+                        <StackPanel>
+                            <StackPanel Margin="0,0,0,6" Orientation="Horizontal">
+                                <TextBlock
+                                    Margin="0"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource AppSectionTitle}"
+                                    Text="一键导出" />
+                                <Border
+                                    Margin="6,0,0,0"
+                                    Padding="6,1"
+                                    VerticalAlignment="Center"
+                                    Background="#FFFFE4CE"
+                                    CornerRadius="6">
+                                    <TextBlock
+                                        FontSize="10"
+                                        FontWeight="SemiBold"
+                                        Foreground="#FFE06A00"
+                                        Text="推荐" />
+                                </Border>
+                            </StackPanel>
+                            <Button
+                                Height="40"
+                                Command="{Binding CreateAllCardCommand}"
+                                CommandParameter="{Binding ElementName=NClistBox}"
+                                Content="一键生成"
+                                FontSize="15"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                IsEnabled="{Binding IsPageAble}"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                ToolTip="一键自动生成工艺卡" />
+                            <TextBlock
+                                Margin="0,6,0,0"
+                                Style="{StaticResource AppHintText}"
+                                Text="自动按序生成程序卡、刀具清单和封面。" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border
+                        Margin="0,8,0,0"
+                        Style="{StaticResource AppCard}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="按所选 NC 导出" />
+                            <Button
+                                Height="32"
+                                Command="{Binding CreateCNCProcessCardCommand}"
+                                CommandParameter="{Binding ElementName=NClistBox}"
+                                Content="生成程序卡"
+                                FontSize="13"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                IsEnabled="{Binding IsPageAble}"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                ToolTip="生成左侧已选nc的工艺卡（单页）" />
+                            <Button
+                                Height="32"
+                                Margin="0,6,0,0"
+                                Command="{Binding CreateToolListCardCommand}"
+                                CommandParameter="{Binding ElementName=NClistBox}"
+                                Content="非刀库清单"
+                                FontSize="13"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                IsEnabled="{Binding IsPageAble}"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                ToolTip="生成左侧已选nc的非刀库清单" />
+                            <Button
+                                Height="32"
+                                Margin="0,6,0,0"
+                                Command="{Binding CreateCNCProcessCardCoverCommand}"
+                                CommandParameter="{Binding ElementName=NClistBox}"
+                                Content="生成工艺卡"
+                                FontSize="13"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                IsEnabled="{Binding IsPageAble}"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                ToolTip="生成工艺卡封面" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!--  NC 输出路径  -->
+        <Border
+            Grid.Row="2"
+            Margin="14,0,14,8"
+            Padding="8"
+            Style="{StaticResource AppCard}">
+            <TextBlock TextWrapping="Wrap">
+                <Hyperlink Style="{StaticResource MaterialDesignBody1Hyperlink}">
+                    <TextBlock
+                        FontSize="11"
+                        Text="{Binding NCPath}"
+                        TextWrapping="Wrap" />
+                    <i:Interaction.Triggers>
+                        <i:EventTrigger EventName="Click">
+                            <i:InvokeCommandAction Command="{Binding OpenNCPathCommand}" />
+                        </i:EventTrigger>
+                    </i:Interaction.Triggers>
+                </Hyperlink>
+            </TextBlock>
+        </Border>
+
+        <Grid Grid.Row="3">
+            <materialDesign:Snackbar
+                x:Name="Snackbar"
+                HorizontalAlignment="Stretch"
+                Background="{Binding WinColor}"
+                FontSize="16"
+                MessageQueue="{Binding MyMessageQueue}">
+                <materialDesign:SnackbarMessage HorizontalAlignment="Center" />
+            </materialDesign:Snackbar>
+        </Grid>
+    </Grid>
+</UserControl>

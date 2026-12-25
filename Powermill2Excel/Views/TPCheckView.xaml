@@ -1,0 +1,382 @@
+<UserControl
+    x:Class="Powermill2Excel.Views.TPCheckView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:prism="http://prismlibrary.com/"
+    d:DesignHeight="560"
+    d:DesignWidth="400"
+    prism:ViewModelLocator.AutoWireViewModel="True"
+    mc:Ignorable="d">
+    <!--  事件触发器  -->
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding TPCheckViewLoadedCommand}" />
+        </i:EventTrigger>
+        <i:EventTrigger EventName="LostFocus">
+            <i:InvokeCommandAction Command="{Binding TPCheckViewLostFocusCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!--  页头  -->
+        <Grid Grid.Row="0" Margin="14,12,14,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Style="{StaticResource AppPageTitle}" Text="刀路检查" />
+                <TextBlock Style="{StaticResource AppPageSubtitle}" Text="选中刀路后执行批量操作；未选中时对全部刀路生效。" />
+            </StackPanel>
+            <Button
+                Grid.Column="1"
+                Margin="8,0,0,0"
+                VerticalAlignment="Center"
+                materialDesign:ButtonProgressAssist.IsIndeterminate="False"
+                materialDesign:ButtonProgressAssist.IsIndicatorVisible="True"
+                materialDesign:ButtonProgressAssist.Value="-1"
+                Command="{Binding RefreshTPListCommand}"
+                CommandParameter="{Binding ElementName=TPlistBox}"
+                Content="刷新列表"
+                Cursor="Hand"
+                IsEnabled="{Binding IsPageAble}"
+                Style="{StaticResource MaterialDesignOutlinedButton}" />
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="14,10,14,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="140" />
+                <ColumnDefinition Width="1.15*" />
+            </Grid.ColumnDefinitions>
+
+            <!--  刀路列表  -->
+            <Border
+                Grid.Column="0"
+                Padding="8"
+                Style="{StaticResource AppCard}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="2,0,2,6">
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Style="{StaticResource AppSectionTitle}"
+                            Text="TP 列表" />
+                        <StackPanel
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal">
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontSize="11"
+                                Foreground="#FF808080"
+                                Text="过滤路径"
+                                ToolTip="对刀具路径中含有“注”、“无用”关键字的刀路进行过滤。" />
+                            <ToggleButton
+                                Margin="4,0,0,0"
+                                IsChecked="{Binding FilterSwitch}"
+                                IsEnabled="{Binding IsPageAble}"
+                                Style="{StaticResource MaterialDesignSwitchToggleButton}"
+                                ToolTip="对刀具路径中含有“注”、“无用”关键字的刀路进行过滤。">
+                                <i:Interaction.Triggers>
+                                    <i:EventTrigger EventName="Checked">
+                                        <i:InvokeCommandAction Command="{Binding FilterSwitchCheckedCommand}" CommandParameter="{Binding ElementName=TPlistBox}" />
+                                    </i:EventTrigger>
+                                    <i:EventTrigger EventName="Unchecked">
+                                        <i:InvokeCommandAction Command="{Binding FilterSwitchUnCheckedCommand}" CommandParameter="{Binding ElementName=TPlistBox}" />
+                                    </i:EventTrigger>
+                                </i:Interaction.Triggers>
+                            </ToggleButton>
+                        </StackPanel>
+                    </Grid>
+
+                    <ListBox
+                        x:Name="TPlistBox"
+                        Grid.Row="1"
+                        DisplayMemberPath="Name"
+                        FontSize="14"
+                        ItemsSource="{Binding TPList, Mode=TwoWay}"
+                        SelectionMode="Extended">
+                        <ListBox.Template>
+                            <ControlTemplate>
+                                <ScrollViewer
+                                    HorizontalScrollBarVisibility="Hidden"
+                                    materialDesign:ScrollViewerAssist.BubbleVerticalScroll="False"
+                                    VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ListBox.Template>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <!--  操作区：窗口较矮时可滚动  -->
+            <ScrollViewer
+                Grid.Column="1"
+                Margin="8,0,0,0"
+                HorizontalScrollBarVisibility="Disabled"
+                VerticalScrollBarVisibility="Hidden">
+                <StackPanel>
+                    <!--  刀路命名  -->
+                    <Border Style="{StaticResource AppCard}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="刀路命名" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox
+                                    MinHeight="28"
+                                    VerticalAlignment="Center"
+                                    Content="首字母"
+                                    IsChecked="{Binding PrefixCheckbox}"
+                                    IsEnabled="{Binding IsPageAble}"
+                                    Style="{StaticResource MaterialDesignCheckBox}">
+                                    <i:Interaction.Triggers>
+                                        <i:EventTrigger EventName="Checked">
+                                            <i:InvokeCommandAction Command="{Binding PrefixAndPostfixCheckboxCommand}" />
+                                        </i:EventTrigger>
+                                        <i:EventTrigger EventName="Unchecked">
+                                            <i:InvokeCommandAction Command="{Binding PrefixAndPostfixCheckboxCommand}" />
+                                        </i:EventTrigger>
+                                    </i:Interaction.Triggers>
+                                </CheckBox>
+                                <CheckBox
+                                    Grid.Column="1"
+                                    MinHeight="28"
+                                    VerticalAlignment="Center"
+                                    Content="尾加零"
+                                    IsChecked="{Binding PostfixCheckbox}"
+                                    IsEnabled="{Binding IsPageAble}"
+                                    Style="{StaticResource MaterialDesignCheckBox}">
+                                    <i:Interaction.Triggers>
+                                        <i:EventTrigger EventName="Checked">
+                                            <i:InvokeCommandAction Command="{Binding PrefixAndPostfixCheckboxCommand}" />
+                                        </i:EventTrigger>
+                                        <i:EventTrigger EventName="Unchecked">
+                                            <i:InvokeCommandAction Command="{Binding PrefixAndPostfixCheckboxCommand}" />
+                                        </i:EventTrigger>
+                                    </i:Interaction.Triggers>
+                                </CheckBox>
+                            </Grid>
+
+                            <Grid Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.9*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    x:Name="TPNamePreviewTextBox"
+                                    MinHeight="30"
+                                    FontSize="14"
+                                    Text="{Binding TPNamePreviewTextBox}"
+                                    TextAlignment="Center"
+                                    ToolTip="刀路名称预览，可在此修改前缀。" />
+                                <Button
+                                    Grid.Column="1"
+                                    MinWidth="72"
+                                    Height="30"
+                                    Margin="6,0,0,0"
+                                    Command="{Binding TPRenameCommand}"
+                                    CommandParameter="{Binding ElementName=TPlistBox}"
+                                    Content="刀路改名"
+                                    Cursor="Hand"
+                                    FontSize="13"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    IsEnabled="{Binding IsPageAble}"
+                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                    ToolTip="批量修改刀路名称" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  非刀库刀号排序  -->
+                    <Border
+                        Margin="0,8,0,0"
+                        Style="{StaticResource AppCard}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="刀号整理" />
+                            <Button
+                                Height="32"
+                                materialDesign:ButtonProgressAssist.IsIndeterminate="True"
+                                materialDesign:ButtonProgressAssist.IsIndicatorVisible="{Binding ToolNumRearrangeProgress}"
+                                materialDesign:ButtonProgressAssist.Value="1"
+                                Command="{Binding ToolNumRearrangeCommand}"
+                                Content="非刀库刀号排序"
+                                FontSize="13"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                IsEnabled="{Binding IsPageAble}"
+                                Style="{StaticResource MaterialDesignRaisedDarkButton}"
+                                ToolTip="对非刀库刀路进行刀号排序" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  安全高度  -->
+                    <Border
+                        Margin="0,8,0,0"
+                        Style="{StaticResource AppCard}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="安全高度" />
+                            <StackPanel Orientation="Horizontal">
+                                <ToggleButton
+                                    x:Name="SafeZSwitcher"
+                                    IsChecked="{Binding SafeZSwitch}"
+                                    IsEnabled="{Binding IsPageAble}"
+                                    Style="{StaticResource MaterialDesignSwitchToggleButton}" />
+                                <TextBlock
+                                    Margin="4,0,0,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    Text="设置安全高度" />
+                            </StackPanel>
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="0.9*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    MinHeight="30"
+                                    FontSize="14"
+                                    IsEnabled="{Binding ElementName=SafeZSwitcher, Path=IsChecked}"
+                                    Text="{Binding SafeZTextBox}"
+                                    TextAlignment="Center"
+                                    ToolTip="安全高度数值" />
+                                <Button
+                                    Grid.Column="1"
+                                    MinWidth="72"
+                                    Height="30"
+                                    Margin="6,0,0,0"
+                                    materialDesign:ButtonProgressAssist.IsIndeterminate="True"
+                                    materialDesign:ButtonProgressAssist.IsIndicatorVisible="{Binding SafeZButtonProgress}"
+                                    materialDesign:ButtonProgressAssist.Value="-1"
+                                    Command="{Binding SetSafeZCommand}"
+                                    CommandParameter="{Binding ElementName=TPlistBox}"
+                                    Content="{Binding SafeZButtonText}"
+                                    Cursor="Hand"
+                                    FontSize="13"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    IsEnabled="{Binding ElementName=SafeZSwitcher, Path=IsChecked}"
+                                    Style="{StaticResource MaterialDesignRaisedButton}"
+                                    ToolTip="批量修改刀路安全高度" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!--  刀路安全检查  -->
+                    <Border
+                        Margin="0,8,0,0"
+                        Style="{StaticResource AppCard}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="刀路安全检查" />
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox
+                                    MinHeight="28"
+                                    VerticalAlignment="Center"
+                                    Content="过切"
+                                    IsChecked="{Binding OverCuttingCheckbox}"
+                                    IsEnabled="{Binding IsPageAble}"
+                                    Style="{StaticResource MaterialDesignCheckBox}"
+                                    ToolTip="是否开启过切检查" />
+                                <CheckBox
+                                    Grid.Column="1"
+                                    MinHeight="28"
+                                    VerticalAlignment="Center"
+                                    Content="碰撞"
+                                    IsChecked="{Binding ToolCrashCheckbox}"
+                                    IsEnabled="{Binding IsPageAble}"
+                                    Style="{StaticResource MaterialDesignCheckBox}"
+                                    ToolTip="是否开启碰撞检查" />
+                                <CheckBox
+                                    Grid.Row="1"
+                                    Grid.Column="0"
+                                    Grid.ColumnSpan="2"
+                                    MinHeight="28"
+                                    VerticalAlignment="Center"
+                                    Content="刀号+钻孔检查"
+                                    IsChecked="{Binding ToolnumAndDrillCheckbox}"
+                                    IsEnabled="{Binding IsPageAble}"
+                                    Style="{StaticResource MaterialDesignCheckBox}"
+                                    ToolTip="检查刀号是否重复、检查钻孔策略的刀具和参数是否正确。" />
+                            </Grid>
+
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Style="{StaticResource AppFieldLabel}" Text="夹持间隙" />
+                                    <TextBox
+                                        MinHeight="30"
+                                        FontSize="13"
+                                        Text="{Binding ClearanceHolderTextBox}"
+                                        TextAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Style="{StaticResource AppFieldLabel}" Text="刀柄间隙" />
+                                    <TextBox
+                                        MinHeight="30"
+                                        FontSize="13"
+                                        Text="{Binding ClearanceShankTextBox}"
+                                        TextAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Button
+                                Height="32"
+                                Margin="0,8,0,0"
+                                materialDesign:ButtonProgressAssist.IsIndeterminate="True"
+                                materialDesign:ButtonProgressAssist.IsIndicatorVisible="{Binding SafeCheckProgress}"
+                                materialDesign:ButtonProgressAssist.Value="-1"
+                                Command="{Binding SafeCheckCommand}"
+                                CommandParameter="{Binding ElementName=TPlistBox}"
+                                Content="{Binding SafeCheckButtonText}"
+                                FontSize="13"
+                                FontWeight="Bold"
+                                Foreground="White"
+                                IsEnabled="{Binding IsPageAble}"
+                                Style="{StaticResource MaterialDesignRaisedButton}"
+                                ToolTip="批量进行刀路安全检查，结束后请返回pm中进行查看结果。" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <materialDesign:Snackbar
+                x:Name="Snackbar"
+                HorizontalAlignment="Stretch"
+                Background="{Binding WinColor}"
+                FontSize="16"
+                MessageQueue="{Binding MyMessageQueue}">
+                <materialDesign:SnackbarMessage HorizontalAlignment="Center" />
+            </materialDesign:Snackbar>
+        </Grid>
+    </Grid>
+</UserControl>

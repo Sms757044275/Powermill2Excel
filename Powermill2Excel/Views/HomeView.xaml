@@ -1,0 +1,130 @@
+<UserControl
+    x:Class="Powermill2Excel.Views.HomeView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="560"
+    d:DesignWidth="400"
+    mc:Ignorable="d">
+    <!--  事件触发器  -->
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding ViewLoadedCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
+    <Grid>
+        <ScrollViewer
+            x:Name="HomeScrollViewer"
+            HorizontalScrollBarVisibility="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <!--  让内容在可用高度内垂直居中；内容超过窗口时仍可滚动  -->
+            <Grid MinHeight="{Binding ActualHeight, ElementName=HomeScrollViewer}">
+                <StackPanel
+                    Height="502"
+                    Margin="14,0,14,0"
+                    VerticalAlignment="Center">
+                    <!--  LOGO：双击连接 PowerMill  -->
+                    <materialDesign:Card
+                        Padding="6,30,6,30"
+                        HorizontalAlignment="Stretch"
+                        Background="White"
+                        ToolTip="双击连接 PowerMill"
+                        UniformCornerRadius="8">
+                        <Image
+                            MaxHeight="80"
+                            Source="/ICO/PMillLogo.jpg"
+                            Stretch="Uniform" />
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="MouseDoubleClick">
+                                <i:InvokeCommandAction Command="{Binding ConnectPMCommand}" />
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </materialDesign:Card>
+
+                    <TextBlock
+                        Margin="2,8,2,0"
+                        HorizontalAlignment="Center"
+                        FontSize="13"
+                        Text="{Binding ProjectkName}"
+                        TextWrapping="Wrap" />
+
+                    <ProgressBar
+                        Height="5"
+                        Margin="2,10,2,2"
+                        VerticalAlignment="Top"
+                        materialDesign:TransitionAssist.DisableTransitions="True"
+                        Background="White"
+                        BorderBrush="Gray"
+                        Foreground="{Binding WinColor}"
+                        IsIndeterminate="{Binding ProgressBarState}"
+                        Value="{Binding ProgressBarValue}" />
+
+
+                    <!--  项目信息  -->
+                    <Border Margin="0,10,0,0" Style="{StaticResource AppCard}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppSectionTitle}" Text="项目信息" />
+
+                            <TextBlock Style="{StaticResource AppFieldLabel}" Text="图号" />
+                            <TextBox FontSize="13" Text="{Binding ZNNumber}" />
+
+                            <Grid Margin="0,8,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Style="{StaticResource AppFieldLabel}" Text="零件名称" />
+                                    <TextBox FontSize="13" Text="{Binding PartName}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Style="{StaticResource AppFieldLabel}" Text="加工设备" />
+                                    <TextBox FontSize="13" Text="{Binding MachineName}" />
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                Style="{StaticResource AppFieldLabel}"
+                                Text="物料编码" />
+                            <TextBox FontSize="13" Text="{Binding PartNumber}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!--  项目路径  -->
+                    <Border Margin="0,8,0,0" Style="{StaticResource AppCard}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource AppFieldLabel}" Text="项目路径" />
+                            <TextBlock Margin="0,2,0,0" TextWrapping="Wrap">
+                                <Hyperlink Style="{StaticResource MaterialDesignSubtitle2Hyperlink}">
+                                    <TextBlock Text="{Binding ProjectkPath2Open}" TextWrapping="Wrap" />
+                                    <i:Interaction.Triggers>
+                                        <i:EventTrigger EventName="Click">
+                                            <i:InvokeCommandAction Command="{Binding OpenProjectkPathCommand}" />
+                                        </i:EventTrigger>
+                                    </i:Interaction.Triggers>
+                                </Hyperlink>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!--  通知叠加在内容之上，底部全宽显示，样式与其它页面一致；不挤压 ScrollViewer 的高度  -->
+        <materialDesign:Snackbar
+            x:Name="Snackbar"
+            HorizontalAlignment="Stretch"
+            VerticalAlignment="Bottom"
+            Panel.ZIndex="1"
+            Background="{Binding WinColor}"
+            FontSize="16"
+            MessageQueue="{Binding MyMessageQueue}">
+            <materialDesign:SnackbarMessage HorizontalAlignment="Center" />
+        </materialDesign:Snackbar>
+    </Grid>
+</UserControl>
